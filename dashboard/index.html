@@ -1,14 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
+<title>Token Radar — which pre-token protocol is worth farming next</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
+<header class="top">
+  <div class="brand"><span class="pulse" aria-hidden="true"></span>TOKEN&nbsp;RADAR</div>
+  <p class="tagline">Which protocol that records no token yet would its token be worth — priced from the tokens that already trade, and how to farm it first.</p>
+  <p class="meta" id="meta">Loading the sealed snapshot…</p>
+</header>
+
+<main>
+  <section class="stats" id="stats" aria-label="Snapshot totals"></section>
+
+  <section class="model" aria-label="How the ranking works">
+    <h2>How the ranking works</h2>
+    <p><strong>Implied value = TVL × multiple.</strong> The multiple's base is measured, not chosen: for each category it is the <strong>median market-cap-to-TVL ratio</strong> of the snapshot's own trading protocols in that category — the ones that record a token and a positive market cap. A category with fewer than eight such peers is shrunk toward the global median in log space (prior weight: four peers), so one or two names cannot lend a thin category an extreme ratio; a category with no peer uses the global median and says so. The base then moves with momentum (the 7-day TVL change, clamped to −50%…+100%, weighted 0.6) and with seasoning (+12% per year run while recording no token, up to five years; no tracked-since date means a neutral factor, flagged, never an invented age). The final multiple is clamped to 0.01…2.50. Every figure comes from the snapshot's own record — TVL, 7-day growth, time with no token, and the peer ratios below — never from a list of names.</p>
+    <p><strong>Who gets ranked.</strong> The board holds all 40 watchlist protocols and every launch candidate below the $50M floor (138 of them): protocols that record no token and are not an exchange, a versioned pool, or a wrapped, staked or bridged product of a token that already trades. The 22 highest-value adjacent protocols below the floor complete the 200 rows — pre-token by the record, but in a product category the watchlist rule sets aside — and they are flagged ADJACENT wherever they appear, never passed off as launch candidates. Protocols above the floor that the house watchlist set aside (exchanges, WBTC, Binance staked ETH and their kind) are not ranked either. Protocols whose token already trades are never ranked; they are the peer set, shown apart at the foot of the page with their own ratios. Ratios above 10 are capped at 10 before any median, so a token priced at hundreds of times a near-zero TVL cannot set a category's price.</p>
+    <p class="fine">“Records no token” means the snapshot's DefiLlama record carries no token for the protocol; it is not proof the protocol has none. An implied value is this entry's own claim about what a token would be worth if the protocol's record stayed as it is — not a prediction of whether or when a token is issued.</p>
+    <h3>Peer evidence: where every base multiple comes from</h3>
+    <p class="fine" id="peer-note"></p>
+    <div class="peer-wrap">
+      <table class="peers">
+        <thead><tr><th>Category</th><th class="num">Trading peers</th><th class="num">Median mcap/TVL</th><th class="num">Middle half (IQR)</th><th class="num">Base used</th><th>Basis</th></tr></thead>
+        <tbody id="peer-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Board controls">
+    <label>Search <input id="q" type="search" placeholder="protocol name or slug" autocomplete="off"></label>
+    <label>Status
+      <select id="status">
+        <option value="all">All 200 ranked</option>
+        <option value="watchlist">Watchlist only</option>
+        <option value="candidate">Launch candidates only</option>
+        <option value="adjacent">Adjacent only</option>
+      </select>
+    </label>
+    <label>Category <select id="category"><option value="">All categories</option></select></label>
+    <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+    <label>Sort by
+      <select id="sort">
+        <option value="value">Implied value</option>
+        <option value="multiple">Multiple</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Time with no token</option>
+      </select>
+    </label>
+    <p class="count" id="count"></p>
+  </section>
+
+  <section id="board-wrap" aria-label="Ranked board">
+    <table class="board">
+      <thead>
+        <tr><th>#</th><th>Protocol</th><th>Status</th><th>Category</th><th class="num">TVL</th><th class="num">7-day</th><th class="num">No token for</th><th class="num">Multiple</th><th class="num">Implied value</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="fine">Click any row for its pricing breakdown and farm plan. Rank is the model's claim; the sort control only reorders the display.</p>
+  </section>
+
+  <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
+
+  <section class="live" aria-label="Protocols whose token already trades">
+    <h2>Already trading — the peer set, set aside from the ranking</h2>
+    <p>These protocols record a token that already trades, so they are not pre-token launches and the radar does not rank them. They are shown here, top 50 by market cap, with the market-cap-to-TVL ratio the multiples above are measured from. Their market cap is the token's recorded value, not an implied value.</p>
+    <table class="board live-table">
+      <thead>
+        <tr><th>Protocol</th><th>Ticker</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap/TVL</th></tr>
+      </thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+    <p class="fine" id="live-note"></p>
+  </section>
+
+  <footer>
+    <p>Token Radar · snapshot as of <span id="asof"></span> · DefiLlama protocols at or above $5M TVL · watchlist floor $50M. Implied values are this entry's own claim, never a prediction of whether or when a token is issued. Farm plans are built from each protocol's own record with real costs and times — check the protocol's own docs before you put money in.</p>
+  </footer>
+</main>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
